@@ -1,0 +1,160 @@
+{
+  "info": {
+    "_postman_id": "66b43794-fe15-4a8f-b3ac-dacbf4ad4505",
+    "name": "PubSub Emulator - Local",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json",
+    "_exporter_id": "38177191"
+  },
+  "item": [
+    {
+      "name": "Topics",
+      "item": [
+        {
+          "name": "List Topics",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{BASE_URL}}/v1/projects/{{PROJECT_ID}}/topics",
+              "host": ["{{BASE_URL}}"],
+              "path": ["v1", "projects", "{{PROJECT_ID}}", "topics"]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Create Topic",
+          "request": {
+            "method": "PUT",
+            "header": [],
+            "url": {
+              "raw": "{{BASE_URL}}/v1/projects/{{PROJECT_ID}}/topics/local-topic",
+              "host": ["{{BASE_URL}}"],
+              "path": ["v1", "projects", "{{PROJECT_ID}}", "topics", "local-topic"]
+            }
+          },
+          "response": []
+        }
+      ]
+    },
+    {
+      "name": "Subscriptions",
+      "item": [
+        {
+          "name": "List Subscriptions",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{BASE_URL}}/v1/projects/{{PROJECT_ID}}/subscriptions",
+              "host": ["{{BASE_URL}}"],
+              "path": ["v1", "projects", "{{PROJECT_ID}}", "subscriptions"]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Create Subscription",
+          "request": {
+            "method": "PUT",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"topic\": \"projects/{{PROJECT_ID}}/topics/local-topic\"\n}"
+            },
+            "url": {
+              "raw": "{{BASE_URL}}/v1/projects/{{PROJECT_ID}}/subscriptions/local-subscriber",
+              "host": ["{{BASE_URL}}"],
+              "path": ["v1", "projects", "{{PROJECT_ID}}", "subscriptions", "local-subscriber"]
+            }
+          },
+          "response": []
+        }
+      ]
+    },
+    {
+      "name": "Publish",
+      "item": [
+        {
+          "name": "Publish",
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "exec": [
+                  "const body = {",
+                  "  \"id\": \"550e8400-e29b-41d4-a716-446655440001\",",
+                  "  \"fields\": {}",
+                  "};",
+                  "pm.variables.set('encodedData', btoa(JSON.stringify(body)));"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"messages\": [\n    {\n      \"data\": \"{{encodedData}}\"\n    }\n  ]\n}"
+            },
+            "url": {
+              "raw": "{{BASE_URL}}/v1/projects/{{PROJECT_ID}}/topics/local-topic:publish",
+              "host": ["{{BASE_URL}}"],
+              "path": ["v1", "projects", "{{PROJECT_ID}}", "topics", "local-topic:publish"]
+            }
+          },
+          "response": []
+        }
+      ]
+    },
+    {
+      "name": "Pull",
+      "item": [
+        {
+          "name": "Pull",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"maxMessages\": 10\n}"
+            },
+            "url": {
+              "raw": "{{BASE_URL}}/v1/projects/{{PROJECT_ID}}/subscriptions/local-subscriber:pull",
+              "host": ["{{BASE_URL}}"],
+              "path": ["v1", "projects", "{{PROJECT_ID}}", "subscriptions", "local-subscriber:pull"]
+            }
+          },
+          "response": []
+        }
+      ]
+    }
+  ],
+  "variable": [
+    {
+      "key": "BASE_URL",
+      "value": "http://localhost:8085"
+    },
+    {
+      "key": "PROJECT_ID",
+      "value": "local-pubsub"
+    }
+  ]
+}

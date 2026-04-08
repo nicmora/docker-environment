@@ -1,0 +1,75 @@
+services:
+  rabbitmq:
+    image: rabbitmq:4.2-management-alpine
+    container_name: rabbitmq
+    mem_limit: 512m
+    mem_reservation: 128m
+    ports:
+      - "5672:5672" # Puerto de datos
+      - "15672:15672" # Puerto de interfaz web (guest/guest)
+    environment:
+      RABBITMQ_DEFAULT_USER: guest
+      RABBITMQ_DEFAULT_PASS: guest
+    volumes:
+      - rabbit_data:/var/lib/rabbitmq
+    networks:
+      - local_network
+
+  postgres:
+    image: postgres:16.13-alpine
+    container_name: postgres
+    mem_limit: 512m
+    mem_reservation: 256m
+    ports:
+      - "5432:5432"
+    environment:
+      POSTGRES_USER: postgres
+      POSTGRES_PASSWORD: postgres
+      POSTGRES_DB: postgres
+    volumes:
+      - pg_data:/var/lib/postgresql/data
+    networks:
+      - local_network
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U postgres"]
+      interval: 5s
+      timeout: 5s
+      retries: 5
+
+  # oracle:
+  #   image: gvenzl/oracle-xe:21-slim
+  #   container_name: oracle_service
+  #   ports:
+  #     - "1521:1521"
+  #   environment:
+  #     ORACLE_PASSWORD: oracle
+  #   volumes:
+  #     - oracle_data:/opt/oracle/oradata
+  #   networks:
+  #     - local_network
+
+  pubsub:
+    image: gcr.io/google.com/cloudsdktool/google-cloud-cli:emulators
+    container_name: pubsub
+    mem_limit: 512m
+    mem_reservation: 128m
+    ports:
+      - "8085:8085"
+    environment:
+      - PUBSUB_EMULATOR_HOST=localhost:8085
+    entrypoint: ["/bin/bash", "/pubsub/pubsub-init.sh"]
+    volumes:
+      - ./pubsub:/pubsub
+    networks:
+      - local_network
+
+volumes:
+  rabbit_data:
+  pg_data:
+  # oracle_data:
+
+networks:
+  local_network:
+    name: local_network
+    driver: bridge
+    attachable: true
